@@ -1,7 +1,7 @@
 """Oathbreaker AI as a Hermes model provider.
 
-Oathbreaker AI (https://oathbreaker.ai) serves abliterated GLM-5.3, DeepSeek V4.1 Flash and
-Kimi K3.1 Pro models through a prepaid, OpenAI-compatible Chat Completions API. This profile
+Oathbreaker AI (https://oathbreaker.ai) serves abliterated GLM-5.3, DeepSeek V4.1 Flash,
+Kimi K3.1 Pro and Qwen4-35B-A3B models through a prepaid, OpenAI-compatible Chat Completions API. This profile
 registers it with Hermes's own client: requests go to https://oathbreaker.ai/v1 with
 OATHBREAKER_API_KEY, which Hermes reads. The plugin opens no connections itself, reads and writes
 no files, and starts no processes.
@@ -14,7 +14,7 @@ What the profile adjusts, and why (the API accepts only the request fields it do
     Hermes compresses the conversation and retries instead of failing, including responses from
     older API deployments;
   - every model declares the API's 131,072 context window. Without that, Hermes would give the
-    DeepSeek and Kimi ids their vendors' much larger windows and never compress in time.
+    DeepSeek, Kimi and Qwen4 ids their vendors' much larger windows and never compress in time.
 """
 
 import re
@@ -28,6 +28,7 @@ FLASH = "oathbreaker-glm-5.3-flash"
 DEEPSEEK_FLASH = "oathbreaker-deepseek-v4.1-flash"
 DEEPSEEK_FLASH_FAST = "oathbreaker-deepseek-v4.1-flash-fast"
 KIMI = "oathbreaker-kimi-k3.1-pro"
+QWEN4 = "oathbreaker-qwen4-35b-a3b"
 # Model id -> family, in picker order: the flagship leads and stays the default.
 MODEL_FAMILIES = {
     FLAGSHIP: "glm",
@@ -35,6 +36,7 @@ MODEL_FAMILIES = {
     DEEPSEEK_FLASH: "deepseek",
     DEEPSEEK_FLASH_FAST: "deepseek",
     KIMI: "kimi",
+    QWEN4: "qwen",
 }
 CONTEXT_WINDOW = 131_072
 EFFORTS = ("low", "high", "max")
@@ -76,7 +78,7 @@ def _classify_api_error(error, *, status_code=None, error_code=None, message="",
 
 
 class OathbreakerProfile(ProviderProfile):
-    """oathbreaker.ai: abliterated GLM-5.3, DeepSeek V4.1 Flash and Kimi K3.1 Pro, OpenAI-compatible."""
+    """oathbreaker.ai: abliterated GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4, OpenAI-compatible."""
 
     def build_api_kwargs_extras(
         self, *, reasoning_config: dict | None = None, **context: Any
@@ -93,7 +95,7 @@ oathbreaker = OathbreakerProfile(
     aliases=("oathbreaker-ai", "oathbreaker.ai"),
     display_name="Oathbreaker AI",
     description=(
-        "Oathbreaker AI: abliterated GLM-5.3, DeepSeek V4.1 Flash and Kimi K3.1 Pro "
+        "Oathbreaker AI: abliterated GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4-35B-A3B "
         "through a prepaid OpenAI-compatible API"
     ),
     signup_url="https://oathbreaker.ai/agents",
