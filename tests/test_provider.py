@@ -1,6 +1,6 @@
 """Oathbreaker wire and recovery contracts.
 
-GLM rows were checked against the API on 2026-11-15; DeepSeek and Kimi rows follow the API's
+GLM rows were checked against the API on 2026-11-15; DeepSeek, Kimi and Qwen4 rows follow the API's
 published limits: a 131,072 context on every model, the same low/high/max effort vocabulary, and a
 ``context_limit`` refusal whose wording varies by model.
 """
@@ -22,6 +22,7 @@ MODELS = {
     "oathbreaker-deepseek-v4.1-flash": "deepseek",
     "oathbreaker-deepseek-v4.1-flash-fast": "deepseek",
     "oathbreaker-kimi-k3.1-pro": "kimi",
+    "oathbreaker-qwen4-35b-a3b": "qwen",
 }
 
 
