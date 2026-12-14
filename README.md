@@ -32,12 +32,13 @@ model:
 | `oathbreaker-glm-5.3-flash` | GLM-5.3 Flash Abliterated | 131,072 | up to 32,768 tokens |
 | `oathbreaker-deepseek-v4.1-flash` | DeepSeek V4.1 Flash Abliterated | 131,072 | up to 32,768 tokens |
 | `oathbreaker-deepseek-v4.1-flash-fast` | DeepSeek V4.1 Flash Abliterated, faster serving | 131,072 | up to 32,768 tokens |
+| `oathbreaker-deepseek-v4.1-flash-1214` | DeepSeek V4.1 Flash 1214 Abliterated (December 2026 checkpoint) | 131,072 | up to 32,768 tokens |
 | `oathbreaker-kimi-k3.1-pro` | Kimi K3.1 Pro Abliterated | 131,072 | up to 24,576 tokens |
 | `oathbreaker-qwen4-35b-a3b` | Qwen4-35B-A3B Abliterated, the lowest price | 131,072 | up to 24,576 tokens |
 
 The context window is shared by the conversation and the requested output, and output limits include reasoning. Every model supports tools, streamed tool calls and reasoning; all are text-only. DeepSeek, Kimi and Qwen4 sessions currently compact earlier than GLM sessions, because the API measures their window differently. Kimi K3.1 Pro can take 20 to 35 seconds to start answering; that is normal, not a hang. See the [API documentation](https://oathbreaker.ai/docs) for current limits and the [pricing page](https://oathbreaker.ai/pricing) for prices per million tokens.
 
-`hermes model` lists the models your account can use; if the API cannot be reached, it offers these six. Compression and other auxiliary tasks use GLM-5.3 Flash; to change that, set the auxiliary model in your Hermes config.
+`hermes model` lists the models your account can use; if the API cannot be reached, it offers these seven. Compression and other auxiliary tasks use GLM-5.3 Flash; to change that, set the auxiliary model in your Hermes config.
 
 ## What the plugin sets
 
@@ -69,6 +70,8 @@ Regression tests in `tests/test_provider.py` load the plugin through Hermes's re
 HERMES_PYTHON=/path/to/hermes-test-environment/bin/python \
   scripts/run_tests.sh /path/to/hermes-oathbreaker/tests/test_provider.py
 ```
+
+Version 1.3.0 adds DeepSeek V4.1 Flash 1214 (`oathbreaker-deepseek-v4.1-flash-1214`, public on oathbreaker.ai since December 14, 2026) with the same 131,072 window, reasoning levels and `context_limit` recovery as the other models.
 
 Version 1.2.0 adds Qwen4-35B-A3B (`oathbreaker-qwen4-35b-a3b`, public on oathbreaker.ai since December 5, 2026) with the same 131,072 window, reasoning levels and `context_limit` recovery as the other models.
 

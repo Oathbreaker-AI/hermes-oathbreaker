@@ -21,6 +21,7 @@ MODELS = {
     "oathbreaker-glm-5.3-flash": "glm",
     "oathbreaker-deepseek-v4.1-flash": "deepseek",
     "oathbreaker-deepseek-v4.1-flash-fast": "deepseek",
+    "oathbreaker-deepseek-v4.1-flash-1214": "deepseek",
     "oathbreaker-kimi-k3.1-pro": "kimi",
     "oathbreaker-qwen4-35b-a3b": "qwen",
 }

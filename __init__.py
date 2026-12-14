@@ -27,6 +27,7 @@ FLAGSHIP = "oathbreaker-glm-5.3"
 FLASH = "oathbreaker-glm-5.3-flash"
 DEEPSEEK_FLASH = "oathbreaker-deepseek-v4.1-flash"
 DEEPSEEK_FLASH_FAST = "oathbreaker-deepseek-v4.1-flash-fast"
+DEEPSEEK_FLASH_1214 = "oathbreaker-deepseek-v4.1-flash-1214"
 KIMI = "oathbreaker-kimi-k3.1-pro"
 QWEN4 = "oathbreaker-qwen4-35b-a3b"
 # Model id -> family, in picker order: the flagship leads and stays the default.
@@ -35,6 +36,7 @@ MODEL_FAMILIES = {
     FLASH: "glm",
     DEEPSEEK_FLASH: "deepseek",
     DEEPSEEK_FLASH_FAST: "deepseek",
+    DEEPSEEK_FLASH_1214: "deepseek",
     KIMI: "kimi",
     QWEN4: "qwen",
 }
