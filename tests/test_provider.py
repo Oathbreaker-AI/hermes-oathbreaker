@@ -1,8 +1,8 @@
 """Oathbreaker wire and recovery contracts.
 
 GLM rows were checked against the API on 2026-11-15; DeepSeek, Kimi and Qwen4 rows follow the API's
-published limits: a 131,072 context on every model, the same low/high/max effort vocabulary, and a
-``context_limit`` refusal whose wording varies by model.
+published limits (`context_length` in GET /v1/models), the same low/high/max effort vocabulary, and
+a ``context_limit`` refusal whose wording varies by model.
 """
 
 import httpx
@@ -17,12 +17,13 @@ from hermes_cli.models import provider_model_ids
 from providers import get_provider_profile
 
 MODELS = {
-    "oathbreaker-glm-5.3": "glm",
-    "oathbreaker-glm-5.3-flash": "glm",
-    "oathbreaker-deepseek-v4.1-flash": "deepseek",
-    "oathbreaker-deepseek-v4.1-flash-fast": "deepseek",
-    "oathbreaker-kimi-k3.1-pro": "kimi",
-    "oathbreaker-qwen4-35b-a3b": "qwen",
+    "oathbreaker-glm-5.3": ("glm", 131_072),
+    "oathbreaker-glm-5.3-flash": ("glm", 131_072),
+    "oathbreaker-deepseek-v4.1-flash": ("deepseek", 262_144),
+    "oathbreaker-deepseek-v4.1-flash-fast": ("deepseek", 65_536),
+    "oathbreaker-deepseek-v4.1-flash-1214": ("deepseek", 262_144),
+    "oathbreaker-kimi-k3.1-pro": ("kimi", 524_288),
+    "oathbreaker-qwen4-35b-a3b": ("qwen", 65_536),
 }
 
 
@@ -51,15 +52,16 @@ def profile(tmp_path, monkeypatch):
         reset_hermes_home_override(token)
 
 
-@pytest.mark.parametrize("model,family", MODELS.items())
-def test_every_model_resolves_to_the_api_context_window(profile, model, family):
+@pytest.mark.parametrize("model,expected", MODELS.items())
+def test_every_model_resolves_to_the_api_context_window(profile, model, expected):
+    family, context_window = expected
     metadata = models_dev.get_model_capabilities("oathbreaker", model, config={})
-    assert metadata.context_window == 131_072
+    assert metadata.context_window == context_window
     assert metadata.supports_tools is True and metadata.supports_reasoning is True
     assert metadata.supports_vision is False and metadata.model_family == family
     # The window Hermes sizes compression by. Undeclared, the DeepSeek and Kimi ids fall to
     # name-based vendor defaults of about 1,000,000 tokens and the API refuses long sessions.
-    assert get_model_context_length(model, base_url=profile.base_url, provider="oathbreaker") == 131_072
+    assert get_model_context_length(model, base_url=profile.base_url, provider="oathbreaker") == context_window
 
 
 def test_offline_picker_offers_every_model_flagship_first(profile, monkeypatch):
@@ -69,7 +71,7 @@ def test_offline_picker_offers_every_model_flagship_first(profile, monkeypatch):
     assert offered[0] == "oathbreaker-glm-5.3"
     assert set(MODELS) <= set(offered)
     for model in offered:  # nothing offered falls through to a name-based window
-        assert get_model_context_length(model, base_url=profile.base_url, provider="oathbreaker") == 131_072
+        assert get_model_context_length(model, base_url=profile.base_url, provider="oathbreaker") == MODELS[model][1]
     assert profile.default_aux_model == "oathbreaker-glm-5.3-flash"
 
 

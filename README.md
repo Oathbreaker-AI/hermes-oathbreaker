@@ -30,14 +30,15 @@ model:
 |---|---|---|---|
 | `oathbreaker-glm-5.3` (default) | GLM-5.3 Abliterated | 131,072 | up to 32,768 tokens |
 | `oathbreaker-glm-5.3-flash` | GLM-5.3 Flash Abliterated | 131,072 | up to 32,768 tokens |
-| `oathbreaker-deepseek-v4.1-flash` | DeepSeek V4.1 Flash Abliterated | 131,072 | up to 32,768 tokens |
-| `oathbreaker-deepseek-v4.1-flash-fast` | DeepSeek V4.1 Flash Abliterated, faster serving | 131,072 | up to 32,768 tokens |
-| `oathbreaker-kimi-k3.1-pro` | Kimi K3.1 Pro Abliterated | 131,072 | up to 24,576 tokens |
-| `oathbreaker-qwen4-35b-a3b` | Qwen4-35B-A3B Abliterated, the lowest price | 131,072 | up to 24,576 tokens |
+| `oathbreaker-deepseek-v4.1-flash` | DeepSeek V4.1 Flash Abliterated | 262,144 | up to 32,768 tokens |
+| `oathbreaker-deepseek-v4.1-flash-fast` | DeepSeek V4.1 Flash Abliterated, faster serving | 65,536 | up to 32,768 tokens |
+| `oathbreaker-deepseek-v4.1-flash-1214` | DeepSeek V4.1 Flash 1214 Abliterated (December 2026 checkpoint) | 262,144 | up to 32,768 tokens |
+| `oathbreaker-kimi-k3.1-pro` | Kimi K3.1 Pro Abliterated | 524,288 | up to 24,576 tokens |
+| `oathbreaker-qwen4-35b-a3b` | Qwen4-35B-A3B Abliterated, the lowest price | 65,536 | up to 24,576 tokens |
 
-The context window is shared by the conversation and the requested output, and output limits include reasoning. Every model supports tools, streamed tool calls and reasoning; all are text-only. DeepSeek, Kimi and Qwen4 sessions currently compact earlier than GLM sessions, because the API measures their window differently. Kimi K3.1 Pro can take 20 to 35 seconds to start answering; that is normal, not a hang. See the [API documentation](https://oathbreaker.ai/docs) for current limits and the [pricing page](https://oathbreaker.ai/pricing) for prices per million tokens.
+The context window is shared by the conversation and the requested output, and output limits include reasoning. Every model supports tools, streamed tool calls and reasoning; all are text-only. Declared context windows follow each model's `context_length` in `GET https://oathbreaker.ai/v1/models` (half of the estimated context budget on DeepSeek, Kimi and Qwen4: 524,288 for DeepSeek V4.1 Flash and 1214, 1,048,576 for Kimi, and 131,072 for DeepSeek Fast and Qwen4). Kimi K3.1 Pro can take 20 to 35 seconds to start answering; that is normal, not a hang. See the [API documentation](https://oathbreaker.ai/docs) for current limits and the [pricing page](https://oathbreaker.ai/pricing) for prices per million tokens.
 
-`hermes model` lists the models your account can use; if the API cannot be reached, it offers these six. Compression and other auxiliary tasks use GLM-5.3 Flash; to change that, set the auxiliary model in your Hermes config.
+`hermes model` lists the models your account can use; if the API cannot be reached, it offers these seven. Compression and other auxiliary tasks use GLM-5.3 Flash; to change that, set the auxiliary model in your Hermes config.
 
 ## What the plugin sets
 
@@ -47,7 +48,7 @@ The API accepts only the request fields its [reference](https://oathbreaker.ai/d
 - **Reasoning effort:** `/reasoning` and `--reasoning` are sent as `reasoning_effort` with the API's three levels. `none`, `minimal`, `low` and `medium` send `low`; `high` sends `high`; `xhigh`, `max` and `ultra` send `max`. The mapping is the same for every model. The API has no reasoning-off setting, so `none` sends the lowest level. Left unset, the API's default for the model applies.
 - **Conversation limits:** the API currently accepts up to 2,048 messages per request, with separate context and request-size limits that vary by model. When the API reports too many messages, Hermes compresses and retries. The handler also recognizes the older 256-message response.
 - **Context limit:** when the API refuses a request as too long for the model's context (error code `context_limit`), Hermes compresses the conversation and retries instead of ending the turn. This works the same on every model.
-- **Context:** every model declares its 131,072 window, so Hermes compresses before a request would be refused. Without this, Hermes would assume the DeepSeek and Kimi models have windows of about 1,000,000 tokens and never compress in time.
+- **Context:** each model declares its API planning window (`context_length` in `GET /v1/models`: 131,072 for GLM, 262,144 for DeepSeek V4.1 Flash and 1214, 524,288 for Kimi, and 65,536 for DeepSeek Fast and Qwen4), so Hermes compresses before a request would be refused. Without this, Hermes would assume vendor defaults of about 1,000,000 tokens and never compress in time.
 
 ## What it sends where
 
@@ -69,6 +70,8 @@ Regression tests in `tests/test_provider.py` load the plugin through Hermes's re
 HERMES_PYTHON=/path/to/hermes-test-environment/bin/python \
   scripts/run_tests.sh /path/to/hermes-oathbreaker/tests/test_provider.py
 ```
+
+Version 1.3.0 adds DeepSeek V4.1 Flash 1214 (`oathbreaker-deepseek-v4.1-flash-1214`, public on oathbreaker.ai since December 14, 2026) and updates declared per-model context windows to match `GET /v1/models` `context_length` (262,144 for DeepSeek V4.1 Flash and 1214, 524,288 for Kimi K3.1 Pro, 131,072 for GLM, and 65,536 for DeepSeek Fast and Qwen4), keeping the same reasoning levels and `context_limit` recovery.
 
 Version 1.2.0 adds Qwen4-35B-A3B (`oathbreaker-qwen4-35b-a3b`, public on oathbreaker.ai since December 5, 2026) with the same 131,072 window, reasoning levels and `context_limit` recovery as the other models.
 
