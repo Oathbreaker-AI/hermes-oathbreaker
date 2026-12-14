@@ -13,8 +13,10 @@ What the profile adjusts, and why (the API accepts only the request fields it do
   - a ``context_limit`` refusal, and a message-count overflow, count as context overflow, so
     Hermes compresses the conversation and retries instead of failing, including responses from
     older API deployments;
-  - every model declares the API's 131,072 context window. Without that, Hermes would give the
-    DeepSeek, Kimi and Qwen4 ids their vendors' much larger windows and never compress in time.
+  - each model declares its API planning context window (`context_length` from `GET /v1/models`:
+    131,072 for GLM, 262,144 for DeepSeek V4.1 Flash and 1214, 524,288 for Kimi, and 65,536 for
+    DeepSeek Fast and Qwen4). Without that, Hermes would assume vendor defaults of ~1,000,000
+    tokens and fail to compress in time.
 """
 
 import re
@@ -41,6 +43,16 @@ MODEL_FAMILIES = {
     QWEN4: "qwen",
 }
 CONTEXT_WINDOW = 131_072
+# Per-model client planning windows matching GET https://oathbreaker.ai/v1/models context_length.
+MODEL_CONTEXT_WINDOWS = {
+    FLAGSHIP: 131_072,
+    FLASH: 131_072,
+    DEEPSEEK_FLASH: 262_144,
+    DEEPSEEK_FLASH_FAST: 65_536,
+    DEEPSEEK_FLASH_1214: 262_144,
+    KIMI: 524_288,
+    QWEN4: 65_536,
+}
 EFFORTS = ("low", "high", "max")
 _HISTORY_LIMIT = re.compile(r"\bconversation has ([1-9][0-9]*) messages; the maximum is ([1-9][0-9]*)\.")
 
@@ -112,7 +124,7 @@ oathbreaker = OathbreakerProfile(
     setup_reasoning_efforts=lambda model: EFFORTS,
     model_capabilities={
         model: {
-            "context_window": CONTEXT_WINDOW,
+            "context_window": MODEL_CONTEXT_WINDOWS.get(model, CONTEXT_WINDOW),
             "supports_tools": True,
             "supports_vision": False,
             "supports_reasoning": True,
