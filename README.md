@@ -2,6 +2,8 @@
 
 Use [Oathbreaker AI](https://oathbreaker.ai) as a model provider in [Hermes Agent](https://github.com/NousResearch/hermes-agent). Oathbreaker AI is a prepaid model API with an OpenAI-compatible Chat Completions endpoint. It serves abliterated GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4-35B-A3B models, with streaming, function calling and reasoning.
 
+For a walkthrough of both setups (this plugin and Hermes's Custom endpoint), the Hermes guardrails we recommend and our measured refusal and agent-task results, see [Uncensored Hermes Agent](https://huggingface.co/blog/Oathbreaker-AI/uncensored-hermes-agent) on the Hugging Face blog.
+
 ## Install
 
 ```sh
