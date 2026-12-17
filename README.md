@@ -56,7 +56,7 @@ The plugin registers one model provider and nothing else: no tools, hooks or com
 
 ## Limits to know
 
-- Each account currently runs up to 10 generations at once and starts up to 60 requests a minute, shared across its keys. Check the [current rate limits](https://oathbreaker.ai/docs#rate-limits) before planning concurrent delegates or scheduled jobs.
+- Each account currently runs up to 15 generations at once and starts up to 60 requests a minute, shared across its keys. Check the [current rate limits](https://oathbreaker.ai/docs#rate-limits) before planning concurrent delegates or scheduled jobs.
 - A generation can run for up to ten minutes.
 - No image or audio input, and no embeddings.
 
