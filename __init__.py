@@ -14,9 +14,8 @@ What the profile adjusts, and why (the API accepts only the request fields it do
     Hermes compresses the conversation and retries instead of failing, including responses from
     older API deployments;
   - each model declares its API planning context window (`context_length` from `GET /v1/models`:
-    131,072 for GLM, 262,144 for DeepSeek V4.1 Flash and 1214, 524,288 for Kimi, and 65,536 for
-    DeepSeek Fast and Qwen4). Without that, Hermes would assume vendor defaults of ~1,000,000
-    tokens and fail to compress in time.
+    1,048,576 for GLM, and 524,288 for the DeepSeek, Kimi and Qwen4 models). Without that,
+    Hermes would fall back to name-based vendor defaults and could compress too late.
 """
 
 import re
@@ -42,16 +41,16 @@ MODEL_FAMILIES = {
     KIMI: "kimi",
     QWEN4: "qwen",
 }
-CONTEXT_WINDOW = 131_072
+CONTEXT_WINDOW = 524_288
 # Per-model client planning windows matching GET https://oathbreaker.ai/v1/models context_length.
 MODEL_CONTEXT_WINDOWS = {
-    FLAGSHIP: 131_072,
-    FLASH: 131_072,
-    DEEPSEEK_FLASH: 262_144,
-    DEEPSEEK_FLASH_FAST: 65_536,
-    DEEPSEEK_FLASH_1214: 262_144,
+    FLAGSHIP: 1_048_576,
+    FLASH: 1_048_576,
+    DEEPSEEK_FLASH: 524_288,
+    DEEPSEEK_FLASH_FAST: 524_288,
+    DEEPSEEK_FLASH_1214: 524_288,
     KIMI: 524_288,
-    QWEN4: 65_536,
+    QWEN4: 524_288,
 }
 EFFORTS = ("low", "high", "max")
 _HISTORY_LIMIT = re.compile(r"\bconversation has ([1-9][0-9]*) messages; the maximum is ([1-9][0-9]*)\.")

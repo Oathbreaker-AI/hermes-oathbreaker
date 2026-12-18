@@ -1,6 +1,6 @@
 name: oathbreaker-provider
 kind: model-provider
-version: 1.3.0
+version: 1.3.1
 requires_hermes: ">=0.23.1"
 description: Oathbreaker AI as a model provider - abliterated GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4-35B-A3B models through a prepaid OpenAI-compatible API
 author: Formacha LLC
