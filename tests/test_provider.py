@@ -58,7 +58,7 @@ def test_every_model_resolves_to_the_api_context_window(profile, model, expected
     metadata = models_dev.get_model_capabilities("oathbreaker", model, config={})
     assert metadata.context_window == context_window
     assert metadata.supports_tools is True and metadata.supports_reasoning is True
-    assert metadata.supports_vision is False and metadata.model_family == family
+    assert metadata.supports_vision is (model != "oathbreaker-glm-5.3") and metadata.model_family == family
     # The window Hermes sizes compression by. Undeclared, the DeepSeek and Kimi ids fall to
     # name-based vendor defaults of about 1,000,000 tokens and the API refuses long sessions.
     assert get_model_context_length(model, base_url=profile.base_url, provider="oathbreaker") == context_window

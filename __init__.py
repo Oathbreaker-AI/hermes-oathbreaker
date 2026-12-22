@@ -125,7 +125,7 @@ oathbreaker = OathbreakerProfile(
         model: {
             "context_window": MODEL_CONTEXT_WINDOWS.get(model, CONTEXT_WINDOW),
             "supports_tools": True,
-            "supports_vision": False,
+            "supports_vision": model != FLAGSHIP,
             "supports_reasoning": True,
             "model_family": family,
         }
