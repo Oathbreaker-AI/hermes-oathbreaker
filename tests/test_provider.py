@@ -18,6 +18,7 @@ from providers import get_provider_profile
 
 MODELS = {
     "oathbreaker-glm-5.3": ("glm", 1_048_576),
+    "oathbreaker-glm-5.4": ("glm", 1_048_576),
     "oathbreaker-glm-5.3-flash": ("glm", 1_048_576),
     "oathbreaker-deepseek-v4.1-flash": ("deepseek", 524_288),
     "oathbreaker-deepseek-v4.1-flash-fast": ("deepseek", 524_288),
