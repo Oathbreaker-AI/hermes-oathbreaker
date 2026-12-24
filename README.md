@@ -1,6 +1,6 @@
 # Oathbreaker AI for Hermes Agent
 
-Use [Oathbreaker AI](https://oathbreaker.ai) as a model provider in [Hermes Agent](https://github.com/NousResearch/hermes-agent). Oathbreaker AI is a prepaid model API with an OpenAI-compatible Chat Completions endpoint. It serves abliterated GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4-35B-A3B models, with streaming, function calling and reasoning.
+Use [Oathbreaker AI](https://oathbreaker.ai) as a model provider in [Hermes Agent](https://github.com/NousResearch/hermes-agent). Oathbreaker AI is a prepaid model API with an OpenAI-compatible Chat Completions endpoint. It serves abliterated GLM-5.4, GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4-35B-A3B models, with streaming, function calling and reasoning.
 
 For a walkthrough of both setups (this plugin and Hermes's Custom endpoint), the Hermes guardrails we recommend and our measured refusal and agent-task results, see [Uncensored Hermes Agent](https://huggingface.co/blog/Oathbreaker-AI/uncensored-hermes-agent) on the Hugging Face blog.
 
@@ -31,6 +31,7 @@ model:
 | Model | Name | Context window | Output per request |
 |---|---|---|---|
 | `oathbreaker-glm-5.3` (default) | GLM-5.3 Abliterated | 1,048,576 | up to 32,768 tokens |
+| `oathbreaker-glm-5.4` | GLM-5.4 Abliterated, the newest GLM, built for long coding and agent tasks | 1,048,576 | up to 32,768 tokens |
 | `oathbreaker-glm-5.3-flash` | GLM-5.3 Flash Abliterated | 1,048,576 | up to 32,768 tokens |
 | `oathbreaker-deepseek-v4.1-flash` | DeepSeek V4.1 Flash Abliterated | 524,288 | up to 32,768 tokens |
 | `oathbreaker-deepseek-v4.1-flash-fast` | DeepSeek V4.1 Flash Abliterated, faster serving | 524,288 | up to 32,768 tokens |
@@ -40,7 +41,7 @@ model:
 
 The context window is shared by the conversation and the requested output, and output limits include reasoning. Every model supports tools, streamed tool calls and reasoning. All models except `oathbreaker-glm-5.3` accept inline base64 data-URL image input (PNG, JPEG, WebP, or GIF, up to 64 images and 4 MiB per request; remote image URLs are refused); `oathbreaker-glm-5.3` is text-only. Declared context windows follow each model's `context_length` in `GET https://oathbreaker.ai/v1/models` (the whole 1,048,576-token window on GLM; half of the 1,048,576-token estimated context budget on DeepSeek, Kimi and Qwen4). Kimi K3.1 Pro can take 20 to 35 seconds to start answering; that is normal, not a hang. See the [API documentation](https://oathbreaker.ai/docs) for current limits and the [pricing page](https://oathbreaker.ai/pricing) for prices per million tokens.
 
-`hermes model` lists the models your account can use; if the API cannot be reached, it offers these seven. Compression and other auxiliary tasks use GLM-5.3 Flash; to change that, set the auxiliary model in your Hermes config.
+`hermes model` lists the models your account can use; if the API cannot be reached, it offers these eight. Compression and other auxiliary tasks use GLM-5.3 Flash; to change that, set the auxiliary model in your Hermes config.
 
 ## What the plugin sets
 
@@ -60,7 +61,7 @@ The plugin registers one model provider and nothing else: no tools, hooks or com
 
 - Each account currently runs up to 15 generations at once and starts up to 60 requests a minute, shared across its keys. Check the [current rate limits](https://oathbreaker.ai/docs#rate-limits) before planning concurrent delegates or scheduled jobs.
 - A generation can run for up to ten minutes.
-- `oathbreaker-glm-5.3` is text-only; the other six models accept inline base64 data-URL images (PNG, JPEG, WebP, or GIF; no remote image URLs). No audio input and no embeddings.
+- `oathbreaker-glm-5.3` is text-only; the other seven models accept inline base64 data-URL images (PNG, JPEG, WebP, or GIF; no remote image URLs). No audio input and no embeddings.
 
 ## Tested
 
@@ -72,6 +73,8 @@ Regression tests in `tests/test_provider.py` load the plugin through Hermes's re
 HERMES_PYTHON=/path/to/hermes-test-environment/bin/python \
   scripts/run_tests.sh /path/to/hermes-oathbreaker/tests/test_provider.py
 ```
+
+Version 1.4.0 adds GLM-5.4 (`oathbreaker-glm-5.4`, public on oathbreaker.ai since December 23, 2026) with the same 1,048,576 window as GLM-5.3, image input, and the same reasoning levels and `context_limit` recovery as the other models. GLM-5.3 stays the default. It passes 141 regression cases on Hermes Agent commit `b59bd969` (December 24, 2026).
 
 Version 1.3.2 enables `supports_vision` on the six image-capable models (`oathbreaker-glm-5.3-flash`, `oathbreaker-deepseek-v4.1-flash`, `oathbreaker-deepseek-v4.1-flash-fast`, `oathbreaker-deepseek-v4.1-flash-1214`, `oathbreaker-kimi-k3.1-pro` and `oathbreaker-qwen4-35b-a3b`), following Oathbreaker's December 20, 2026 public image-input rollout; `oathbreaker-glm-5.3` stays text-only.
 
