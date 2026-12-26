@@ -14,7 +14,7 @@ What the profile adjusts, and why (the API accepts only the request fields it do
     Hermes compresses the conversation and retries instead of failing, including responses from
     older API deployments;
   - each model declares its API planning context window (`context_length` from `GET /v1/models`:
-    1,048,576 for GLM, and 524,288 for the DeepSeek, Kimi and Qwen4 models). Without that,
+    1,048,576 for the GLM and DeepSeek models, and 524,288 for Kimi and Qwen4). Without that,
     Hermes would fall back to name-based vendor defaults and could compress too late.
 """
 
@@ -49,9 +49,9 @@ MODEL_CONTEXT_WINDOWS = {
     FLAGSHIP: 1_048_576,
     GLM_5_4: 1_048_576,
     FLASH: 1_048_576,
-    DEEPSEEK_FLASH: 524_288,
-    DEEPSEEK_FLASH_FAST: 524_288,
-    DEEPSEEK_FLASH_1214: 524_288,
+    DEEPSEEK_FLASH: 1_048_576,
+    DEEPSEEK_FLASH_FAST: 1_048_576,
+    DEEPSEEK_FLASH_1214: 1_048_576,
     KIMI: 524_288,
     QWEN4: 524_288,
 }

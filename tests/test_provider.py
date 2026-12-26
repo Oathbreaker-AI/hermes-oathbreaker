@@ -20,9 +20,9 @@ MODELS = {
     "oathbreaker-glm-5.3": ("glm", 1_048_576),
     "oathbreaker-glm-5.4": ("glm", 1_048_576),
     "oathbreaker-glm-5.3-flash": ("glm", 1_048_576),
-    "oathbreaker-deepseek-v4.1-flash": ("deepseek", 524_288),
-    "oathbreaker-deepseek-v4.1-flash-fast": ("deepseek", 524_288),
-    "oathbreaker-deepseek-v4.1-flash-1214": ("deepseek", 524_288),
+    "oathbreaker-deepseek-v4.1-flash": ("deepseek", 1_048_576),
+    "oathbreaker-deepseek-v4.1-flash-fast": ("deepseek", 1_048_576),
+    "oathbreaker-deepseek-v4.1-flash-1214": ("deepseek", 1_048_576),
     "oathbreaker-kimi-k3.1-pro": ("kimi", 524_288),
     "oathbreaker-qwen4-35b-a3b": ("qwen", 524_288),
 }
