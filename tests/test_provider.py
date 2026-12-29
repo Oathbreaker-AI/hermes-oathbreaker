@@ -1,6 +1,6 @@
 """Oathbreaker wire and recovery contracts.
 
-GLM rows were checked against the API on 2026-11-15; DeepSeek, Kimi and Qwen4 rows follow the API's
+GLM rows were checked against the API on 2026-11-15; DeepSeek, Kimi, Qwen4 and Hy4.1 Flash rows follow the API's
 published limits (`context_length` in GET /v1/models), the same low/high/max effort vocabulary, and
 a ``context_limit`` refusal whose wording varies by model.
 """
@@ -25,7 +25,9 @@ MODELS = {
     "oathbreaker-deepseek-v4.1-flash-1214": ("deepseek", 1_048_576),
     "oathbreaker-kimi-k3.1-pro": ("kimi", 524_288),
     "oathbreaker-qwen4-35b-a3b": ("qwen", 524_288),
+    "oathbreaker-hy4.1-flash": ("hy", 356_882),
 }
+TEXT_ONLY = {"oathbreaker-glm-5.3", "oathbreaker-hy4.1-flash"}
 
 
 @pytest.fixture
@@ -59,7 +61,7 @@ def test_every_model_resolves_to_the_api_context_window(profile, model, expected
     metadata = models_dev.get_model_capabilities("oathbreaker", model, config={})
     assert metadata.context_window == context_window
     assert metadata.supports_tools is True and metadata.supports_reasoning is True
-    assert metadata.supports_vision is (model != "oathbreaker-glm-5.3") and metadata.model_family == family
+    assert metadata.supports_vision is (model not in TEXT_ONLY) and metadata.model_family == family
     # The window Hermes sizes compression by. Undeclared, the DeepSeek and Kimi ids fall to
     # name-based vendor defaults of about 1,000,000 tokens and the API refuses long sessions.
     assert get_model_context_length(model, base_url=profile.base_url, provider="oathbreaker") == context_window
