@@ -1,8 +1,8 @@
 """Oathbreaker AI as a Hermes model provider.
 
 Oathbreaker AI (https://oathbreaker.ai) serves abliterated GLM-5.4, GLM-5.3, DeepSeek V4.1 Flash,
-Kimi K3.1 Pro, Qwen4-35B-A3B and Hy4.1 Flash models through a prepaid, OpenAI-compatible Chat
-Completions API.
+Kimi K3.1 Pro, Qwen4-35B-A3B, Hy4.1 Flash and Muse Glimmer 1.5 models through a prepaid,
+OpenAI-compatible Chat Completions API.
 This profile registers it with Hermes's own client: requests go to https://oathbreaker.ai/v1 with
 OATHBREAKER_API_KEY, which Hermes reads. The plugin opens no connections itself, reads and writes
 no files, and starts no processes.
@@ -15,8 +15,8 @@ What the profile adjusts, and why (the API accepts only the request fields it do
     Hermes compresses the conversation and retries instead of failing, including responses from
     older API deployments;
   - each model declares its API planning context window (`context_length` from `GET /v1/models`:
-    1,048,576 for the GLM and DeepSeek models, 524,288 for Kimi and Qwen4, and 356,882 for Hy4.1
-    Flash). Without that,
+    1,048,576 for the GLM and DeepSeek models, 524,288 for Kimi and Qwen4, 356,882 for Hy4.1
+    Flash, and 131,072 for Muse Glimmer 1.5). Without that,
     Hermes would fall back to name-based vendor defaults and could compress too late.
 """
 
@@ -35,6 +35,7 @@ DEEPSEEK_FLASH_1214 = "oathbreaker-deepseek-v4.1-flash-1214"
 KIMI = "oathbreaker-kimi-k3.1-pro"
 QWEN4 = "oathbreaker-qwen4-35b-a3b"
 HY41_FLASH = "oathbreaker-hy4.1-flash"
+MUSE_GLIMMER = "oathbreaker-muse-glimmer-1.5"
 # These read text only; every other model also reads images.
 TEXT_ONLY = frozenset((FLAGSHIP, HY41_FLASH))
 # Model id -> family, in picker order: the flagship leads and stays the default.
@@ -48,6 +49,7 @@ MODEL_FAMILIES = {
     KIMI: "kimi",
     QWEN4: "qwen",
     HY41_FLASH: "hy",
+    MUSE_GLIMMER: "muse",
 }
 CONTEXT_WINDOW = 524_288
 # Per-model client planning windows matching GET https://oathbreaker.ai/v1/models context_length.
@@ -61,6 +63,7 @@ MODEL_CONTEXT_WINDOWS = {
     KIMI: 524_288,
     QWEN4: 524_288,
     HY41_FLASH: 356_882,
+    MUSE_GLIMMER: 131_072,
 }
 EFFORTS = ("low", "high", "max")
 _HISTORY_LIMIT = re.compile(r"\bconversation has ([1-9][0-9]*) messages; the maximum is ([1-9][0-9]*)\.")
@@ -101,7 +104,7 @@ def _classify_api_error(error, *, status_code=None, error_code=None, message="",
 
 
 class OathbreakerProfile(ProviderProfile):
-    """oathbreaker.ai: abliterated GLM, DeepSeek, Kimi, Qwen4 and Hy4.1 Flash models, OpenAI-compatible."""
+    """oathbreaker.ai: abliterated GLM, DeepSeek, Kimi, Qwen4, Hy4.1 Flash and Muse Glimmer 1.5 models, OpenAI-compatible."""
 
     def build_api_kwargs_extras(
         self, *, reasoning_config: dict | None = None, **context: Any
@@ -119,7 +122,7 @@ oathbreaker = OathbreakerProfile(
     display_name="Oathbreaker AI",
     description=(
         "Oathbreaker AI: abliterated GLM-5.4, GLM-5.3, DeepSeek V4.1 Flash, Kimi K3.1 Pro, "
-        "Qwen4-35B-A3B and Hy4.1 Flash through a prepaid OpenAI-compatible API"
+        "Qwen4-35B-A3B, Hy4.1 Flash and Muse Glimmer 1.5 through a prepaid OpenAI-compatible API"
     ),
     signup_url="https://oathbreaker.ai/agents",
     env_vars=("OATHBREAKER_API_KEY", "OATHBREAKER_BASE_URL"),

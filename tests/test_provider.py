@@ -1,6 +1,6 @@
 """Oathbreaker wire and recovery contracts.
 
-GLM rows were checked against the API on 2026-11-15; DeepSeek, Kimi, Qwen4 and Hy4.1 Flash rows follow the API's
+GLM rows were checked against the API on 2026-11-15; DeepSeek, Kimi, Qwen4, Hy4.1 Flash and Muse Glimmer 1.5 rows follow the API's
 published limits (`context_length` in GET /v1/models), the same low/high/max effort vocabulary, and
 a ``context_limit`` refusal whose wording varies by model.
 """
@@ -26,6 +26,7 @@ MODELS = {
     "oathbreaker-kimi-k3.1-pro": ("kimi", 524_288),
     "oathbreaker-qwen4-35b-a3b": ("qwen", 524_288),
     "oathbreaker-hy4.1-flash": ("hy", 356_882),
+    "oathbreaker-muse-glimmer-1.5": ("muse", 131_072),
 }
 TEXT_ONLY = {"oathbreaker-glm-5.3", "oathbreaker-hy4.1-flash"}
 
